@@ -21,6 +21,12 @@ Metoden GetWithActiveCountAsync(Guid courseId).
 ## Service
 InvalidRequestException, RequestValidator.cs og BadRequestOnInvalidRequest.cs er kode som KI har bearbeidet med utgangspunkt i tidligere KI generert kode. Problemet i den tidligere koden var at feilmeldinger ikke var koblet til felt. Det gjorde at klienten ikke ville kunne vise feilmeldingen på riktig plass.
 
+## Security
+Bearbeidet koden JwtTokenService.cs med KI. Tok utgangspunkt i kode vist av Ali under samling. Fikk KI til å lage kommentarer for meg da det var en del nytt for meg og man vil forstå koden.
+
+## Program.cs
+FIkk kode for oppsett av jwt token og policies. En del hjelp med kommentarer. 
+
 
 # Plasser der jeg har utfordret KI (Claude)
 ## Passord
