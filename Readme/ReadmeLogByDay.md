@@ -61,3 +61,13 @@ Klassene bygger videre på et gammelt KI prosjekt jeg hadde liggende, men nå bl
 
 ## Timer
 Ca. 9. timer
+
+# Lørdag 28.11
+Laget RegistrationService og UserService ferdig.
+En del jobbing med opprettelse av JWT token.
+
+## Utfordring
+Måtte bruke KI en del for oppsettet med JWT token da jeg inntill nylig ikke har jobbet med disse tokene. 
+
+## Timer
+Ca. 10 timer
