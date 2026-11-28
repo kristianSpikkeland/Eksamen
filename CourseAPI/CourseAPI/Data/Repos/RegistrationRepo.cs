@@ -61,6 +61,7 @@ namespace CourseAPI.Data.Repos
 
             // Hvis all validering blir godkjent kan deltaker registreres
             registration.ActiveParticipantUserId = registration.ParticipantUserId;
+            registration.Course = course;
             db.Registrations.Add(registration);
             await db.SaveChangesAsync();
             await tx.CommitAsync();
