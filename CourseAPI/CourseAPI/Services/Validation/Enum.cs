@@ -4,4 +4,6 @@
 
     public enum DeleteStatus { CourseNotFound, NotOwner, ActiveRegistrations, Success }
 
+    public enum CancelRegistrationStatus { Success, AlreadyCancelled, NotOwner, NoRegistration }
+
 }
