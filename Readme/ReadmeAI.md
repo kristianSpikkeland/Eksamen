@@ -23,6 +23,7 @@ InvalidRequestException, RequestValidator.cs og BadRequestOnInvalidRequest.cs er
 
 ## Security
 Bearbeidet koden JwtTokenService.cs med KI. Tok utgangspunkt i kode vist av Ali under samling. Fikk KI til å lage kommentarer for meg da det var en del nytt for meg og man vil forstå koden.
+Fikk klassen ClaimsPrincipalExtensions for å hente brukerId fra ClaimsPrincipal user.
 
 ## Program.cs
 FIkk kode for oppsett av jwt token og policies. En del hjelp med kommentarer. 
@@ -48,3 +49,37 @@ Claude ville i utgangspunktet ha Seed og SeedAsync metoder og kjøre migrasjon i
 
 Etter å ha utfordret Claude på dette fikk jeg kode som ungikk denne kompleksiteten og kjører ved oppstart. I tillegg tas det hensyn til at vi ikke skal berike produksjonsdatabasen kun utviklingsmiljøet. Koden er mer lik på kode man er vant med fra tidligere.
 
+
+# Utvalgte tabber jeg gjorde som KI fanget i kvalitetskontroll
+## Tabbe
+Fikk laget endepunkter som lar hvem som helst sende eierens id og endre kurset. Det er siden jeg satte brukerId som parameter direkte. 
+Eksempel på dårlig og farlig kode:
+```C#
+private static async Task<IResult> Update(Guid currentUserId)
+```
+
+## Løsning
+Løsningen jeg fikk fra KI var å ta ClaimsPrincipal user istedenfor som parameter.
+
+```C#
+private static async Task<IResult> Update(ClaimsPrincipal user);
+```
+
+Problemet er at det er id-en til bruker som brukes i koden. Fikk kode fra KI som viser hvordan Id kan hentes ut.
+
+```C#
+public static class ClaimsPrincipalExtensions
+{
+    // Henter brukerens id fra "sub"-claimen i JWT-en.
+    // Brukes på endepunkter som krever innlogging, der claimen alltid finnes.
+    public static Guid GetUserId(this ClaimsPrincipal user) =>
+        Guid.Parse(user.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
+
+    // For åpne endepunkter: gir null når ingen er logget inn
+    public static Guid? GetUserIdOrNull(this ClaimsPrincipal user) =>
+        Guid.TryParse(user.FindFirstValue(JwtRegisteredClaimNames.Sub), out var id) ? id : null;
+}
+```
+
+## Refleksjon
+Burde tenkt meg mer om før jeg ba om kvalitetskontroller. 
