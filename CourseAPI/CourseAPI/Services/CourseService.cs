@@ -68,6 +68,11 @@ namespace CourseAPI.Services
                 return null;
             }
 
+            if ( course.Status != CourseStatus.Published)
+            {
+                return null;
+            }
+
             var activeCount = result.Value.ActiveCount;
 
             int availableSeats = (int)course.Capacity - activeCount;
@@ -102,7 +107,7 @@ namespace CourseAPI.Services
         }
 
         
-        public async Task<(CourseSimpleDTO? CourseDto, UpdateStatus Status)> UpdateCourseAsync(UpdateCourseRequest request, Guid currentUserId, Guid courseId)
+        public async Task<(CourseSimpleDTO? CourseDto, UpdateCourseStatus Status)> UpdateCourseAsync(UpdateCourseRequest request, Guid currentUserId, Guid courseId)
         {
 
             RequestValidator.Validate(request);
@@ -114,7 +119,7 @@ namespace CourseAPI.Services
             // Hvis kurset ikke finnes returneres ikke oppdatert kurs, kun enum med verdi CourseNotFound
             if (result is null)
             {
-                return (null, UpdateStatus.CourseNotFound);
+                return (null, UpdateCourseStatus.CourseNotFound);
             }
 
             var course = result.Value.Course;
@@ -122,7 +127,7 @@ namespace CourseAPI.Services
             // Hvis bruker ikke er eier av kurs, returneres ikke oppdatert kurs, kun enum med verdi NotOwner
             if (course.OwnerUserId != currentUserId)
             {
-                return (null, UpdateStatus.NotOwner);
+                return (null, UpdateCourseStatus.NotOwner);
             }
 
             var activeCount = result.Value.ActiveCount;
@@ -132,7 +137,7 @@ namespace CourseAPI.Services
             // returneres ikke oppdatert kurs, kun enum med verdi CanNotChangeCapacity 
             if (request.Capacity < activeCount)
             {
-                return (null, UpdateStatus.CanNotChangeCapacity);
+                return (null, UpdateCourseStatus.CanNotChangeCapacity);
             }       
 
             course.Title = request.Title.Trim();
@@ -150,19 +155,19 @@ namespace CourseAPI.Services
 
             var dto = ToSimpleDTO(course);
 
-            return (dto, UpdateStatus.Success);
+            return (dto, UpdateCourseStatus.Success);
 
         }
 
        
-        public async Task<DeleteStatus> DeleteCourseWithoutActiveRegistrationsAsync(Guid courseId, Guid currentUserId)
+        public async Task<DeleteCourseStatus> DeleteCourseWithoutActiveRegistrationsAsync(Guid courseId, Guid currentUserId)
         {
             var result = await courseRepo.GetWithActiveCountAsync(courseId);
 
             // Hvis kurset ikke finnes kan vi ikke slette det
             if (result is null)
             {
-                return DeleteStatus.CourseNotFound;
+                return DeleteCourseStatus.CourseNotFound;
             }
 
             var course = result.Value.Course;
@@ -171,13 +176,13 @@ namespace CourseAPI.Services
             // Hvis bruker ikke er eier av kurs kan det ikke slettes av denne brukeren
             if (course.OwnerUserId != currentUserId)
             {
-                return DeleteStatus.NotOwner;
+                return DeleteCourseStatus.NotOwner;
             }
 
             // Hvis kurset har aktive registreringer kan det ikke slettes
             if (activeCount > 0)
             {
-                return DeleteStatus.ActiveRegistrations;
+                return DeleteCourseStatus.ActiveRegistrations;
             }
 
             // Hvis kurset består alle betingelser, kan det slettes
@@ -190,7 +195,7 @@ namespace CourseAPI.Services
 
             logger.LogInformation("Kurs {CourseId} med tittel {CourseTitle} slettet av {OwnerId}", course.Id, course.Title, course.OwnerUserId);
 
-            return DeleteStatus.Success;
+            return DeleteCourseStatus.Success;
 
         }
     }
