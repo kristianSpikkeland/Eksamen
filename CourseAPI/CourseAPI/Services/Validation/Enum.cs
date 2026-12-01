@@ -1,12 +1,14 @@
 ﻿namespace CourseAPI.Services.Validation
 {
     // Course
-    public enum UpdateStatus { NotOwner, CanNotChangeCapacity, CourseNotFound, Success }
-    public enum DeleteStatus { CourseNotFound, NotOwner, ActiveRegistrations, Success }
+    public enum UpdateCourseStatus { NotOwner, CanNotChangeCapacity, CourseNotFound, Success }
+    public enum DeleteCourseStatus { CourseNotFound, NotOwner, ActiveRegistrations, Success }
+
 
 
     // Registration
     public enum CancelRegistrationStatus { Success, AlreadyCancelled, NotOwner, NoRegistration }
+    public enum RegistrationResult { Success, NoCourse, FullyBooked, AlreadyRegistered, NotPublished, AlreadyStarted }
 
 
     // User
