@@ -1,4 +1,5 @@
 ﻿using CourseAPI.Entities;
+using CourseAPI.Services.Validation;
 
 namespace CourseAPI.Data.Repos.Interfaces
 {

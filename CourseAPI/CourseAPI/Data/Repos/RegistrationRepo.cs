@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using CourseAPI.Entities;
 using CourseAPI.Data.Repos.Interfaces;
+using CourseAPI.Services.Validation;
 
 namespace CourseAPI.Data.Repos
 {
