@@ -71,3 +71,12 @@ Måtte bruke KI en del for oppsettet med JWT token da jeg inntill nylig ikke har
 
 ## Timer
 Ca. 10 timer
+
+# Mandag 01.12
+Bygget ferdig minimal API endepunkter for kurs og registreringer. 
+
+## Utfordring
+Fikk kode fra KI for å konvertere ClaimsPrincipal user til vanlig brukerId.
+
+## Timer
+ca. 8,5 timer.
