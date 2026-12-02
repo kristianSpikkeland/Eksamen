@@ -1,17 +1,18 @@
 using CourseAPI.Data;
 using CourseAPI.Data.Repos;
 using CourseAPI.Data.Repos.Interfaces;
+using CourseAPI.Endpoints;
 using CourseAPI.Entities;
 using CourseAPI.Security;
 using CourseAPI.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using System.Text.Json.Serialization;
-using System.Text;
-
-using Microsoft.IdentityModel.Tokens;
 using Microsoft.IdentityModel.JsonWebTokens;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -100,6 +101,9 @@ builder.Services.AddSingleton(TimeProvider.System);
 // Registrer ProblemDetails
 builder.Services.AddProblemDetails();
 
+// Begrenser antall forespørsler til innlogging og registrering (se Security/RateLimitingSetup.cs)
+builder.Services.AddApiRateLimiting(builder.Configuration);
+
 // Lager en OpenAPI-beskrivelse av endepunktene (vises på /openapi/v1.json)
 builder.Services.AddOpenApi();
 
@@ -115,6 +119,15 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+// Middlewaren må komme før rate limiteren, så e-posten er lest når grensen avgjøres
+app.UseMiddleware<LoginEmailCaptureMiddleware>();
+app.UseRateLimiter();
+
+// Legger til endepunkter
+app.MapCourseEndpoints();
+app.MapRegistrationEndpoints();
+app.MapAuthEndpoints();
 
 
 // Database: migrer og legg inn testdata (kun lokalt)
@@ -132,6 +145,5 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
 
 app.Run();
