@@ -20,7 +20,8 @@ namespace CourseAPI.Endpoints
 
             group.MapPost("login", Login)
                 .AddEndpointFilter<BadRequestOnInvalidRequest>()
-                .RequireRateLimiting(RateLimitingSetup.LoginPolicy);
+                // Navnet brukes av den globale grensen og middlewaren til å kjenne igjen innloggingen
+                .WithName(RateLimitingSetup.LoginEndpointName);
 
             // Returnerer app, så flere kall kan kombineres. Mer lettlest kode i program.cs
             return app;
