@@ -1,9 +1,11 @@
 ﻿using CourseAPI.DTOs.Requests;
+using CourseAPI.DTOs.Responses;
 using CourseAPI.Endpoints.Filters;
 using CourseAPI.Security;
 using CourseAPI.Services;
 using CourseAPI.Services.Validation;
 using System.Security.Claims;
+
 
 namespace CourseAPI.Endpoints
 {
@@ -13,22 +15,41 @@ namespace CourseAPI.Endpoints
         {
             var group = app.MapGroup("/api/courses");
 
-            group.MapGet("", GetAll);
-            group.MapGet("{courseId:guid}", GetById);
+            group.MapGet("", GetAll)
+                .Produces<IReadOnlyList<CourseSimpleDTO>>(StatusCodes.Status200OK);
+
+            group.MapGet("{courseId:guid}", GetById)
+                .Produces<CourseDetailDTO>(StatusCodes.Status200OK)
+                .ProducesProblem(StatusCodes.Status404NotFound);
 
             group.MapPost("", Create)
                 // Policyer satt i program.cs, kun instruktører kan opprette kurs
                 .RequireAuthorization("Instructor")
-                .AddEndpointFilter<BadRequestOnInvalidRequest>();
+                .AddEndpointFilter<BadRequestOnInvalidRequest>()
+                .Produces<CourseSimpleDTO>(StatusCodes.Status201Created)
+                .ProducesValidationProblem()
+                .ProducesProblem(StatusCodes.Status401Unauthorized)
+                .ProducesProblem(StatusCodes.Status403Forbidden);
 
             group.MapPut("{courseId:guid}", Update)
                 // Policyer satt i program.cs, kun instruktører kan endre kurs
                 .RequireAuthorization("Instructor")
-                .AddEndpointFilter<BadRequestOnInvalidRequest>();
+                .AddEndpointFilter<BadRequestOnInvalidRequest>()
+                .Produces<CourseSimpleDTO>(StatusCodes.Status200OK)
+                .ProducesValidationProblem()
+                .ProducesProblem(StatusCodes.Status401Unauthorized)
+                .ProducesProblem(StatusCodes.Status403Forbidden)
+                .ProducesProblem(StatusCodes.Status404NotFound)
+                .ProducesProblem(StatusCodes.Status409Conflict);
 
             group.MapDelete("{courseId:guid}", Delete)
                 // Policyer satt i program.cs, kun instruktører kan slette kurs
-                .RequireAuthorization("Instructor");
+                .RequireAuthorization("Instructor")
+                .Produces(StatusCodes.Status204NoContent)
+                .ProducesProblem(StatusCodes.Status401Unauthorized)
+                .ProducesProblem(StatusCodes.Status403Forbidden)
+                .ProducesProblem(StatusCodes.Status404NotFound)
+                .ProducesProblem(StatusCodes.Status409Conflict);
 
             // Returnerer app, så flere kall kan kombineres. Mer lettlest kode i program.cs
             return app;

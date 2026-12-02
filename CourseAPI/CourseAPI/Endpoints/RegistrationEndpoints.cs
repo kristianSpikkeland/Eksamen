@@ -1,4 +1,5 @@
 ﻿
+using CourseAPI.DTOs.Responses;
 using CourseAPI.Security;
 using CourseAPI.Services;
 using CourseAPI.Services.Validation;
@@ -10,19 +11,31 @@ namespace CourseAPI.Endpoints
     {
         public static IEndpointRouteBuilder MapRegistrationEndpoints(this IEndpointRouteBuilder app)
         {
-            var group = app.MapGroup("/api/registrations");
+            // Alle endepunktene i gruppen krever innlogget deltaker, så 401 og 403 dokumenteres én gang her
+            var group = app.MapGroup("/api/registrations")
+                .ProducesProblem(StatusCodes.Status401Unauthorized)
+                .ProducesProblem(StatusCodes.Status403Forbidden);
 
             group.MapGet("mine", GetMine)
                 // Kun deltakere kan se sine registreringer
-                .RequireAuthorization("Participant");
+                .RequireAuthorization("Participant")
+                .Produces<IReadOnlyList<RegistrationDTO>>(StatusCodes.Status200OK);
 
 
             group.MapDelete("{regId:guid}", Delete)
                 // Kun deltakere kan avbestille registreringer
-                .RequireAuthorization("Participant");
+                .RequireAuthorization("Participant")
+                .Produces(StatusCodes.Status204NoContent)
+                .ProducesProblem(StatusCodes.Status404NotFound)
+                .ProducesProblem(StatusCodes.Status409Conflict);
 
             app.MapPost("/api/courses/{courseId:guid}/registrations", Create)
-                .RequireAuthorization("Participant");
+                .RequireAuthorization("Participant")
+                .Produces<RegistrationDTO>(StatusCodes.Status201Created)
+                .ProducesProblem(StatusCodes.Status401Unauthorized)
+                .ProducesProblem(StatusCodes.Status403Forbidden)
+                .ProducesProblem(StatusCodes.Status404NotFound)
+                .ProducesProblem(StatusCodes.Status409Conflict);
 
             // Returnerer app, så flere kall kan kombineres. Mer lettlest kode i program.cs
             return app;

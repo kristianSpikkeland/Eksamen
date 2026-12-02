@@ -1,8 +1,10 @@
 ﻿using CourseAPI.DTOs.Requests;
+using CourseAPI.DTOs.Responses;
 using CourseAPI.Endpoints.Filters;
 using CourseAPI.Security;
 using CourseAPI.Services;
 using CourseAPI.Services.Validation;
+
 
 
 
@@ -16,12 +18,20 @@ namespace CourseAPI.Endpoints
 
             group.MapPost("register", Create)
                 .AddEndpointFilter<BadRequestOnInvalidRequest>()
-                .RequireRateLimiting(RateLimitingSetup.RegisterPolicy);
+                .RequireRateLimiting(RateLimitingSetup.RegisterPolicy)
+                .Produces<UserDTO>(StatusCodes.Status201Created)
+                .ProducesValidationProblem()
+                .ProducesProblem(StatusCodes.Status409Conflict)
+                .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
             group.MapPost("login", Login)
                 .AddEndpointFilter<BadRequestOnInvalidRequest>()
                 // Navnet brukes av den globale grensen og middlewaren til å kjenne igjen innloggingen
-                .WithName(RateLimitingSetup.LoginEndpointName);
+                .WithName(RateLimitingSetup.LoginEndpointName)
+                .Produces<TokenDTO>(StatusCodes.Status200OK)
+                .ProducesValidationProblem()
+                .ProducesProblem(StatusCodes.Status401Unauthorized)
+                .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
             // Returnerer app, så flere kall kan kombineres. Mer lettlest kode i program.cs
             return app;
