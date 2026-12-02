@@ -1,5 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using CourseAPI.Data.Converters;
 using CourseAPI.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace CourseAPI.Data
 {
@@ -54,6 +55,13 @@ namespace CourseAPI.Data
                 // Maks én aktiv påmelding per deltaker per kurs
                 e.HasIndex(r => new { r.CourseId, r.ActiveParticipantUserId }).IsUnique();
             });
+        }
+
+        // Konvensjoner som gjelder hele modellen. Her: alle DateTime-egenskaper leses og skrives som UTC.
+        protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+        {
+            configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+            configurationBuilder.Properties<DateTime?>().HaveConversion<UtcDateTimeConverter>();
         }
     }
 }
