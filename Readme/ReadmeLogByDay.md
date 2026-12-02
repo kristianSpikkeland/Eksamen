@@ -72,7 +72,7 @@ Måtte bruke KI en del for oppsettet med JWT token da jeg inntill nylig ikke har
 ## Timer
 Ca. 10 timer
 
-# Mandag 01.12
+# Tirsdag 01.12
 Bygget ferdig minimal API endepunkter for kurs og registreringer. 
 
 ## Utfordring
@@ -80,3 +80,24 @@ Fikk kode fra KI for å konvertere ClaimsPrincipal user til vanlig brukerId.
 
 ## Timer
 ca. 8,5 timer.
+
+# Onsdag 02.12
+Laget ferdig endepunkter for oppretting av bruker og login. 
+Laget rate limiting for login med utgangspunkt i tidligere KI generet kode. Program.cs ble noe tung så fikk KI til å lage RateLimitingSetup klasse. Videre laget KI LoginRateLimitOptions klasse slik at man kan har forskjellig rate limit i ulike miljøer. Måtte ha en LoginEmailCaptureMiddleware for å hente ut emailen før rate limiteren kjører. Det ble en del runder med KI før man endelig ble fornøyd. 
+
+Satte opp health checks endepunkter. Fikk god hjelp av KI.
+
+Videre satte man opp swagger, sørget for at tidspunkter fra databasen merkes som UTC i JSON-svarene, la til response alternativer til klienten, la til JWT støtte i swagger og testet enkelte endepunkt. Fikk god hjelp av KI. 
+
+## Utfordring
+Hadde brukt Microsoft sin ferdige LoginRequest. Ble rådet av KI til å lage min egen siden da vil DataAnotations funke. I tillegg kunne det ha fremstått for klienten som at jeg støtter tofaktorinnlogging og jeg kan  bli sårbar om Microsoft endrer på denne LoginRequest klassen i en oppdatering. Synes KI hadde gode argumenter så opprettet heller min egen MyLoginRequest klasse.
+
+Mye frem og tilbake rundt grenser for API kall. Fikk god hjelp av KI til å lage disse grensene som tar hensyn til flere tilfeller.
+
+Health checks og Swagger var nytt for min del så måtte lene på KI. 
+ 
+Har hentet ut Readme filer produsert av KI som viser RateLimiting, Swagger oppsett og Health check. Mye nytt for meg så trenger en del repetisjon. Dokumentene er for repetisjon for min del samt dokumentasjon av KI bruk. Se mappen KI dokumenter.
+
+
+## Timer
+ca. 10 timer. Må bruke en del tid på repetisjon av KI generert kode. Men har hvertfall fine dokumenter generert av KI for repetisjon og evt. videre bearbeidelse om man finner utbedringspotensiale. Tenker første utkast for health checks muligens har forbedringspotensiale etter hvert som min egen forståelse bygges opp for temaet.
