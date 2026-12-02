@@ -5,7 +5,7 @@ using CourseAPI.Entities;
 using CourseAPI.Security;
 using CourseAPI.Services.Validation;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.Data;
+
 
 namespace CourseAPI.Services
 {
@@ -20,7 +20,7 @@ namespace CourseAPI.Services
             );
     
         // Endepunkt i oppgavetekst krever opprettelse av deltakerkonto. Derfor får rollen en fast verdi som Participant.
-        public async Task<(UserDTO? UserDto, CreateUserStatus Status)> CreateParticipantAsync(CreateUserRequest request)
+        public async Task<(UserDTO? UserDto, CreateUserStatus Status)>CreateParticipantAsync(CreateUserRequest request)
         {
             RequestValidator.Validate(request);
 
@@ -65,7 +65,7 @@ namespace CourseAPI.Services
         }
 
         
-        public async Task<(TokenDTO? TokenDto, LoginResult Result)> LoginAsync(LoginRequest request)
+        public async Task<(TokenDTO? TokenDto, LoginResult Result)> LoginAsync(MyLoginRequest request)
         {
             RequestValidator.Validate(request);
 
