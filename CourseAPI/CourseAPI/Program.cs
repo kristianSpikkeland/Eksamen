@@ -6,13 +6,14 @@ using CourseAPI.Entities;
 using CourseAPI.Security;
 using CourseAPI.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using System.Text.Json.Serialization;
-using System.Threading.RateLimiting;
+using Microsoft.OpenApi;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -104,9 +105,12 @@ builder.Services.AddProblemDetails();
 // Begrenser antall forespørsler til innlogging og registrering (se Security/RateLimitingSetup.cs)
 builder.Services.AddApiRateLimiting(builder.Configuration);
 
-// Lager en OpenAPI-beskrivelse av endepunktene (vises på /openapi/v1.json)
-builder.Services.AddOpenApi();
+// Legger til helsesjekk og helsesjekk av database. Om database går ned skal vi ikke prøve å restarte
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<KursplassenDbContext>(tags: ["ready"]);
 
+// Lager en OpenAPI-beskrivelse av endepunktene (vises på /openapi/v1.json), med JWT-støtte i Swagger
+builder.Services.AddOpenApi(options => options.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
 var app = builder.Build();
 
 // Fanger uventede feil (500) som ProblemDetails
@@ -129,6 +133,21 @@ app.MapCourseEndpoints();
 app.MapRegistrationEndpoints();
 app.MapAuthEndpoints();
 
+// Ved feil: Appen kan stoppes og startes på nytt 
+// Liveness: kjører ingen sjekker, svarer bare om appen lever
+app.MapHealthChecks("/health/live", new HealthCheckOptions
+{
+    Predicate = _ => false
+});
+
+
+// Ved feil: Slutter å sende brukere til appen, men lar den leve
+// Readiness: kjører bare sjekkene med taggen "ready" (databasen)
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("ready")
+});
+
 
 // Database: migrer og legg inn testdata (kun lokalt)
 if (app.Environment.IsDevelopment())
@@ -142,7 +161,14 @@ if (app.Environment.IsDevelopment())
 // API-dokumentasjon (kun lokalt)
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    if (app.Environment.IsDevelopment())
+    {
+        app.MapOpenApi();
+        app.UseSwaggerUI(o =>
+        {
+            o.SwaggerEndpoint("/openapi/v1.json", "Kursplassen v1");
+        });
+    }
 }
 
 
