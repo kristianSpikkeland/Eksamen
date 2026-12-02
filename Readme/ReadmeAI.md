@@ -12,8 +12,11 @@ Prompt for Claude chat som omhandler hele prosjektet:
 Lag en md fil med navn ReadmeCExtendedAI med bakgrunn i hele chatten vi har hatt fra prosjektoppstart. Formålet med denne er å gi sensor et komplett og ærlig bilde av AI bruk. Legg til en oversikt som viser alle klassene jeg har skrevet hovedsaklig selv og skill ut på dem du har gitt meg. De klassene der vi har samarbeidet mye og bearbeidet i flere omganger skiller du ut som en egen kategori. Fjern alle sårbarheter fra chatten som kan brukes av hackere da dette skal publiseres åpent på Github. Fjern de mest trivielle og ubetydelige promptene som eks. oversetting fra norsk til engelsk. Trekk spesielt frem de tilfellene der jeg har utfordret deg og kommet med bedre løsninger.
 
 # Kode 100% generert av KI
+##
+Alle readme filer i KI dokumenter mappen
+
 ## Data
-KursplassenDbContext.cs
+KursplassenDbContext.cs senere fikk jeg KI kode og utvidet med ConfigureConventions metode
 
 ## Repo
 Metoden GetWithActiveCountAsync(Guid courseId). 
@@ -24,10 +27,21 @@ InvalidRequestException, RequestValidator.cs og BadRequestOnInvalidRequest.cs er
 ## Security
 Bearbeidet koden JwtTokenService.cs med KI. Tok utgangspunkt i kode vist av Ali under samling. Fikk KI til å lage kommentarer for meg da det var en del nytt for meg og man vil forstå koden.
 Fikk klassen ClaimsPrincipalExtensions for å hente brukerId fra ClaimsPrincipal user.
+RateLimitingSetup fikk jeg fra KI, men kom med innspill.
+LoginEmailCaptureMiddleware ble generert av KI.
+BearerSecuritySchemeTransformer ble generert av KI
+
+## Endpoints
+Produces metadataen
+
+# Converters
+UtcDateTimeConverter
 
 ## Program.cs
-FIkk kode for oppsett av jwt token og policies. En del hjelp med kommentarer. 
-
+Fikk kode for oppsett av jwt token og policies. En del hjelp med kommentarer.
+Rate Limiting ble hentet fra et tidligere prosjekt KI har generert for meg, men måtte tilpasses eksamensoppgaven. Fikk KI til å hente ut kodelogikk fra Program.cs til en egen klasse for ryddigere oppsett. Klassene RateLimitingSetup og LoginRateLimitOptions er generert av KI. 
+MapHealthChecks kall fikk jeg fra KI.
+AddOpenApi med transformeren
 
 # Plasser der jeg har utfordret KI (Claude)
 ## Passord
