@@ -173,3 +173,6 @@ if (app.Environment.IsDevelopment())
 
 
 app.Run();
+
+// Gjør Program synlig for integrasjonstestene (WebApplicationFactory<Program>)
+public partial class Program { }
