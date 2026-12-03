@@ -101,3 +101,20 @@ Har hentet ut Readme filer produsert av KI som viser RateLimiting, Swagger oppse
 
 ## Timer
 ca. 10 timer. Må bruke en del tid på repetisjon av KI generert kode. Men har hvertfall fine dokumenter generert av KI for repetisjon og evt. videre bearbeidelse om man finner utbedringspotensiale. Tenker første utkast for health checks muligens har forbedringspotensiale etter hvert som min egen forståelse bygges opp for temaet.
+
+# Torsdag 03.12
+Laget tre unit tester for å sjekke at CourseService sin Delete metode returnerer riktig verdi for DeleteCourseStatus enumen. Endret verdier som det mocede repositoriet returnerte slik at forskjellige tilfeller ble triggget.
+
+Fikk KI til å generere oppsett for at programflyt kan kjøres i egen testdatabase med Testcontainers. Denne klassen heter KursplassenApiFactory. Videre fikk man en integrasjonstest fra KI som tester flyten fra innlogging til henting av innlogget brukers påmeldinger. Fikk AI til å dokumenterte fremgangsm og litt AI bruk knyttet til testene i dokument med navn Tester.md. Se mappen KI dokumenter. 
+
+Endret litt på logikken rundt når bruker og kurs blir opprettet. Satte det tilbake i tid istedenofor å bruke now variablen jeg hadde satt opp. Det ble mer logisk og enklrer for testene sin del.
+
+Skrev fire tester som dekker alle utfallene av UpdateCourseStatus. 
+
+Begynte å skrive en integrasjonstest som skulle registrere bruker og lage registrering. Slet med å hente ut Id fra et kurs til ruten så endte til slutt opp med en del KI hjelp og noen hjelpemetoder for å få det til.
+
+## Utfordring
+Tok litt tid å komme skikkelig igang. Men ting ble mer forståelig etterhvet. Har brukt moq i et prosjekt for litt over et halvårstid siden, men mye var glemt. 
+
+## Timer
+ca. 9,5 timer.
