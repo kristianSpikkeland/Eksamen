@@ -26,7 +26,7 @@ namespace CourseAPI.Data
                 DisplayName = "Ida Hansen",
                 Email = "ida@example.com",
                 Role = UserRole.Instructor,
-                CreatedAtUtc = DateTime.UtcNow,
+                CreatedAtUtc = new DateTime(2026, 10, 1, 15, 0, 0, DateTimeKind.Utc)
             };
             idaHansen.PasswordHash = hasher.HashPassword(idaHansen, TestPassword);
 
@@ -37,7 +37,7 @@ namespace CourseAPI.Data
                 DisplayName = "Omar Ali",
                 Email = "omar@example.com",
                 Role = UserRole.Instructor,
-                CreatedAtUtc = DateTime.UtcNow
+                CreatedAtUtc = new DateTime(2026, 10, 1, 15, 0, 0, DateTimeKind.Utc)
             };
             omarAli.PasswordHash = hasher.HashPassword(omarAli, TestPassword);
 
@@ -48,7 +48,7 @@ namespace CourseAPI.Data
                 DisplayName = "Nora Berg",
                 Email = "nora@example.com",
                 Role = UserRole.Participant,
-                CreatedAtUtc = DateTime.UtcNow
+                CreatedAtUtc = new DateTime(2026, 10, 1, 15, 0, 0, DateTimeKind.Utc)
             };
             noraBerg.PasswordHash = hasher.HashPassword(noraBerg, TestPassword);
 
@@ -59,7 +59,7 @@ namespace CourseAPI.Data
                 DisplayName = "Emil Olsen",
                 Email = "emil@example.com",
                 Role = UserRole.Participant,
-                CreatedAtUtc = DateTime.UtcNow
+                CreatedAtUtc = new DateTime(2026, 10, 1, 15, 0, 0, DateTimeKind.Utc)
             };
             emilOlsen.PasswordHash = hasher.HashPassword(emilOlsen, TestPassword);
 
@@ -70,7 +70,7 @@ namespace CourseAPI.Data
                 DisplayName = "Sara Nilsen",
                 Email = "sara@example.com",
                 Role = UserRole.Participant,
-                CreatedAtUtc = DateTime.UtcNow
+                CreatedAtUtc = new DateTime(2026, 10, 1, 15, 0, 0, DateTimeKind.Utc)
             };
             saraNilsen.PasswordHash = hasher.HashPassword(saraNilsen, TestPassword);
 
@@ -81,17 +81,12 @@ namespace CourseAPI.Data
                 DisplayName = "Jonas Lund",
                 Email = "jonas@example.com",
                 Role = UserRole.Participant,
-                CreatedAtUtc = DateTime.UtcNow
+                CreatedAtUtc = new DateTime(2026, 10, 1, 15, 0, 0, DateTimeKind.Utc)
             };
             jonasLund.PasswordHash = hasher.HashPassword(jonasLund, TestPassword);
 
 
             // Lager kurs
-
-            // Lagrer tidspunktet som en variabel
-            // SaveChangesAsync til slutt er transaksjon. Alt eller ingenting.
-            var now = DateTime.UtcNow;
-
             var grunnleggendePython = new Course()
             {
                 Id = Guid.NewGuid(),
@@ -103,10 +98,10 @@ namespace CourseAPI.Data
                 Capacity = 12,
                 Status = CourseStatus.Published,
                 Description = "Et Python kurs for nybegynnere uten kodeerfaring.",
-                CreatedAtUtc = now,
+                CreatedAtUtc = new DateTime(2026, 10, 10, 15, 0, 0, DateTimeKind.Utc),
 
                 // Oppdatert settes med samme tid som opprettet. Kan senere overskrives.
-                UpdatedAtUtc = now
+                UpdatedAtUtc = new DateTime(2026, 10, 10, 15, 0, 0, DateTimeKind.Utc)
             };
 
             var introduksjonSql = new Course()
@@ -120,10 +115,10 @@ namespace CourseAPI.Data
                 Capacity = 2,
                 Status = CourseStatus.Published,
                 Description = "Kurset viser hvordan man kan komme igang med grunnleggende SQL spørringer.",
-                CreatedAtUtc = now,
+                CreatedAtUtc = new DateTime(2026, 10, 10, 15, 0, 0, DateTimeKind.Utc),
 
                 // Oppdatert settes med samme tid som opprettet. Kan senere overskrives.
-                UpdatedAtUtc = now
+                UpdatedAtUtc = new DateTime(2026, 10, 10, 15, 0, 0, DateTimeKind.Utc)
             };
 
             var restApi = new Course()
@@ -137,10 +132,10 @@ namespace CourseAPI.Data
                 Capacity = 10,
                 Status = CourseStatus.Draft,
                 Description = "Kurset går gjennom REST APIer med ASP.NET Core.",
-                CreatedAtUtc = now,
+                CreatedAtUtc = new DateTime(2026, 10, 10, 15, 0, 0, DateTimeKind.Utc),
 
                 // Oppdatert settes med samme tid som opprettet. Kan senere overskrives.
-                UpdatedAtUtc = now
+                UpdatedAtUtc = new DateTime(2026, 10, 10, 15, 0, 0, DateTimeKind.Utc)
             };
 
             var gitGithub = new Course()
@@ -154,10 +149,10 @@ namespace CourseAPI.Data
                 Capacity = 8,
                 Status = CourseStatus.Cancelled,
                 Description = "Kurset viser hvordan man installerer Git og forklarer hva versjonskontroll er. Intro til Github.",
-                CreatedAtUtc = now,
+                CreatedAtUtc = new DateTime(2026, 10, 10, 15, 0, 0, DateTimeKind.Utc),
 
                 // Oppdatert settes med samme tid som opprettet. Kan senere overskrives.
-                UpdatedAtUtc = now
+                UpdatedAtUtc = new DateTime(2026, 10, 10, 15, 0, 0, DateTimeKind.Utc)
             };
 
             var docker = new Course()
@@ -171,10 +166,10 @@ namespace CourseAPI.Data
                 Capacity = 10,
                 Status = CourseStatus.Published,
                 Description = "Docker from zero til hero kurs. Alt du trenger å vite om Docker.",
-                CreatedAtUtc = now,
+                CreatedAtUtc = new DateTime(2026, 10, 10, 15, 0, 0, DateTimeKind.Utc),
 
                 // Oppdatert settes med samme tid som opprettet. Kan senere overskrives.
-                UpdatedAtUtc = now
+                UpdatedAtUtc = new DateTime(2026, 10, 10, 15, 0, 0, DateTimeKind.Utc)
             };
 
             var sikkerhetWebApp = new Course()
@@ -188,10 +183,10 @@ namespace CourseAPI.Data
                 Capacity = 6,
                 Status = CourseStatus.Published,
                 Description = "Datasikkerhets kurs for webapplikasjoner. Kurs uavhengig av programmeringsspråk.",
-                CreatedAtUtc = now,
+                CreatedAtUtc = new DateTime(2026, 10, 10, 15, 0, 0, DateTimeKind.Utc),
 
                 // Oppdatert settes med samme tid som opprettet. Kan senere overskrives.
-                UpdatedAtUtc = now
+                UpdatedAtUtc = new DateTime(2026, 10, 10, 15, 0, 0, DateTimeKind.Utc)
             };
 
 
@@ -260,6 +255,7 @@ namespace CourseAPI.Data
             db.Courses.AddRange(grunnleggendePython, introduksjonSql, restApi, gitGithub, docker, sikkerhetWebApp);
             db.Registrations.AddRange(p1, p2, p3, p4, p5);
 
+            // SaveChangesAsync til slutt er en transaksjon. Alt eller ingenting.
             // Lagrer dummy dataene i databasen
             await db.SaveChangesAsync();
 
