@@ -43,6 +43,10 @@ Rate Limiting ble hentet fra et tidligere prosjekt KI har generert for meg, men 
 MapHealthChecks kall fikk jeg fra KI.
 AddOpenApi med transformeren
 
+## Tester 
+KursplassenApiFactory.cs
+RegistrationEndpointsTests.cs
+
 # Plasser der jeg har utfordret KI (Claude)
 ## Passord
 KI ville at jeg skulle dele root passord i koden min for MySql. Valgte å ikke gjøre dette og heller sette opp en bruker med passord.
