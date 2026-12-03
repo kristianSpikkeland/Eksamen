@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="APITests/APITests.csproj" Id="b866170e-fd79-4636-8fd5-84b40b827191" />
   <Project Path="CourseAPI/CourseAPI.csproj" />
 </Solution>
