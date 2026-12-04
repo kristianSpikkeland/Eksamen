@@ -1,4 +1,11 @@
 <Solution>
+  <Folder Name="/Docs/">
+    <File Path="../Readme/Readme.md" />
+    <File Path="../Readme/ReadmeDesginChoices.md" />
+    <File Path="../Readme/ReadmeDetailsAI.md" />
+    <File Path="../Readme/ReadmeLogByDay.md" />
+    <File Path="../Readme/ReadmePriorKnowledge.md" />
+  </Folder>
   <Project Path="APITests/APITests.csproj" Id="b866170e-fd79-4636-8fd5-84b40b827191" />
   <Project Path="CourseAPI/CourseAPI.csproj" />
 </Solution>
