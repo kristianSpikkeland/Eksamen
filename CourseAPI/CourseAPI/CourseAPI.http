@@ -1,0 +1,101 @@
+@baseUrl = https://localhost:7195
+### Registrering av ny bruker, gir feil om man oppretter bruker på nytt
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{ "email": "ole@example.com", "password": "ole1000!!!", "displayName": "Ole" }
+
+### Logg inn
+# @name participantLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "ole@example.com", "password": "ole1000!!!" }
+
+### Mine påmeldinger
+GET {{baseUrl}}/api/registrations/mine
+Authorization: Bearer {{participantLogin.response.body.$.token}}
+
+### Lister publiserte kurs 
+GET {{baseUrl}}/api/courses
+
+### Logg inn admin
+# @name loginAdmin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "ida@example.com", "password": "Eksamen123!" }
+
+
+### Valideringsfeil forventet. Forsøker å opprette kurs med bare tittel
+POST {{baseUrl}}/api/courses
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+{
+  "title": "SSD"
+}
+
+
+### Oppretter kurs (Daft) som instruktør
+# @name createCourse
+POST {{baseUrl}}/api/courses
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+{
+  "title": "SSD",
+  "description": "Grunnleggende SSD",
+  "startsAtUtc": "2027-01-15T09:00:00Z",
+  "endsAtUtc": "2027-01-15T14:00:00Z",
+  "location": "Bergen",
+  "capacity": 30,
+  "status": "Draft"
+}
+
+
+### Henter kursdetaljer for det nye kurset som admin. Token sendes siden det er draft
+GET {{baseUrl}}/api/courses/{{createCourse.response.body.$.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+
+### Oppdaterer og publiserer eget kurs (som instruktør)
+PUT {{baseUrl}}/api/courses/{{createCourse.response.body.$.id}}
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+{
+  "title": "SSD",
+  "description": "Grunnleggende SSD. Heldagskurs",
+  "startsAtUtc": "2027-01-15T09:00:00Z",
+  "endsAtUtc": "2027-01-15T14:00:00Z",
+  "location": "Nett",
+  "capacity": 25,
+  "status": "Published"
+}
+
+
+### Melder innlogget deltaker på kurset
+# @name regParticipantToCourse
+POST {{baseUrl}}/api/courses/{{createCourse.response.body.$.id}}/registrations
+Authorization: Bearer {{participantLogin.response.body.$.token}}
+
+
+### Viser egne påmeldinger med kursinformasjon
+GET {{baseUrl}}/api/registrations/mine
+Authorization: Bearer {{participantLogin.response.body.$.token}}
+
+
+### Avbestiller egen påmelding og frigjør plassen.
+DELETE {{baseUrl}}/api/registrations/{{regParticipantToCourse.response.body.$.id}}
+Authorization: Bearer {{participantLogin.response.body.$.token}}
+
+
+### Autorisasjonsfeil forventet. Deltaker forsøker å slete kurs
+DELETE {{baseUrl}}/api/courses/{{createCourse.response.body.$.id}}
+Authorization: Bearer {{participantLogin.response.body.$.token}}
+
+
+### Sletter eget kurs (som instruktør)
+DELETE {{baseUrl}}/api/courses/{{createCourse.response.body.$.id}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
