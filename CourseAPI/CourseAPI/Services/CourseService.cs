@@ -68,11 +68,6 @@ namespace CourseAPI.Services
                 return null;
             }
 
-            if ( course.Status != CourseStatus.Published)
-            {
-                return null;
-            }
-
             var activeCount = result.Value.ActiveCount;
 
             int availableSeats = (int)course.Capacity - activeCount;
