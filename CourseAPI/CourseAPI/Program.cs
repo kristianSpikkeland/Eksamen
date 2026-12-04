@@ -3,6 +3,7 @@ using CourseAPI.Data.Repos;
 using CourseAPI.Data.Repos.Interfaces;
 using CourseAPI.Endpoints;
 using CourseAPI.Entities;
+using CourseAPI.Logging;
 using CourseAPI.Security;
 using CourseAPI.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -11,9 +12,11 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
+using Serilog;
+using Serilog.Events;
 using System.Text;
 using System.Text.Json.Serialization;
-using Microsoft.OpenApi;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -109,12 +112,18 @@ builder.Services.AddApiRateLimiting(builder.Configuration);
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<KursplassenDbContext>(tags: ["ready"]);
 
+// Logging med Serilog (se Logging/LoggingSetup.cs)
+builder.Services.AddApiLogging(builder.Configuration);
+
 // Lager en OpenAPI-beskrivelse av endepunktene (vises på /openapi/v1.json), med JWT-støtte i Swagger
 builder.Services.AddOpenApi(options => options.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
 var app = builder.Build();
 
 // Fanger uventede feil (500) som ProblemDetails
 app.UseExceptionHandler();
+
+// Én logglinje per forespørsel, uten sensitive data (se Logging/LoggingSetup.cs)
+app.UseApiRequestLogging();
 
 // Tomme svar som 401, 403 og 404 får en ProblemDetails-body
 app.UseStatusCodePages();
@@ -160,15 +169,12 @@ if (app.Environment.IsDevelopment())
 
 // API-dokumentasjon (kun lokalt)
 if (app.Environment.IsDevelopment())
-{
-    if (app.Environment.IsDevelopment())
+{   
+    app.MapOpenApi();
+    app.UseSwaggerUI(o =>
     {
-        app.MapOpenApi();
-        app.UseSwaggerUI(o =>
-        {
-            o.SwaggerEndpoint("/openapi/v1.json", "Kursplassen v1");
-        });
-    }
+        o.SwaggerEndpoint("/openapi/v1.json", "Kursplassen v1");
+    });
 }
 
 
