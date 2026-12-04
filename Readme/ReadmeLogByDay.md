@@ -147,3 +147,6 @@ Se KI dokument mappen og dokument med navn: Logging.md
 Jobbet en del med KI dokumentasjon. Omstrukturerte og flyttet en del Readme innhold. 
 
 Fikk KI til å legge til avsnitt der det mangler og breaklines. KI fikset også enkle skrivefil uten å endre på innhold.
+
+## Timer
+Ca. 9 timer.
