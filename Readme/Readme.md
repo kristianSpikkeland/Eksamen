@@ -1,63 +1,338 @@
-# Forklaringer
-## En til mange relasjoner
+# KursAPI
+## Prosjektoversikt
+* Hva: opprettelse av REST API der instruktører oppretter kurs og deltakere kan melde seg på.
 
-### Registrering
-En registrering kun ha en bruker. En bruker kan ha flere registreringer, men ikke på samme kurs. Brukere må legges inn som fremmednøkkel.
-En registrering kan kun ha et kurs. Et kurs kan ha flere registreringer. Kurs må legges inn som fremmednøkkel.
+### Funksjoner
+* Innlogging med JWT.
+* Kurs med forskjellige statuser er med på å styre brukertilganger.
+* Tilgangskontroll på utvalgte endepunkter etter hvilken bruker som er innlogget.
+* Kapasitetskontroll for påmeldinger. Ikke mulig å endre et kurs slik at kapasiteten er mindre enn antall påmeldte.
+* Rate limiting på innlogging og registrering for å stanse angripere.
+* Logging av utvalgte caser i Service lag for å enklere brukerstøtte i produksjon samt enklere debugging i utvikling.
 
-### Kurs
-Et kurs kan ha flere brukere. Bruker må legges inn som fremmednøkkel.
+### Teknologier
+* ASP.NET Core 10 Minimal API
+* EF Core 9 med Pomelo og MySQL
+* Docker
+* xUnit med Moq og Testcontainers
+* Logging med Serilog
 
-### Arkitektur valg
-#### Rene domeneklasser
-Jeg valgte å holde domeneklassene relativt rene for valideringslogikk. På denne måten blir koden mer lettlest. Men det ligger "overskrifter" som [Column(TypeName = "text")] og [MaxLength] for at EF setter kolonnetypen med dem.
+### Arkitektur
 
-#### Repository lag
-Videre valgte jeg å lage et eget repository lag. Hovedgrunnen er at det gjør servicen tynnere og lettere å teste. Fra repository laget hentes entiteter med hovedgrunn at oppdatering blir enklere. Kunne valgt DTOer og vært mer selektiv, men det var en aveining jeg gjorde. Føler koden blir mer lettlest når man slipper å jobbe med DTOer i enda et lag.
+#### API-et (CourseAPI)
 
-#### Validering
-Jeg valgte å bruke DataAnnotatins til som en felles kilde for å validere RequestDtoer og Servicene. Oppsettet er relativt enkelt og jeg liker at man slipper å skrive dobbelt opp med validering.
+<details>
+<summary>Vis filene: CourseAPI (prosjektmappen)</summary>
 
-#### Spare API kall
-Jeg har forsøkt å tenke på at clienten skal begrense antall API kall som trengs ved å returnere objekter ved endring og opprettelse. Det var en problemstilling jeg opplevde under det forrige prosjektet mitt som jeg har hatt i bakhodet. 
+```text
+appsettings.json
+appsettings.Development.json
+appsettings.Local.json
+CourseAPI.http
+docker-compose.yml
+Program.cs
+```
 
-#### Rate Limiting
-Opprinnelig plan var å sette Rate Limiting på login siden det er vanlig praksis for å unngå at en hacker kan kjøre veldig mange forsøk på innlogging i løpet av kort tid. Jeg tenker det er viktigere å beskytte pålogging enn antall registreringer. Først satte jeg grensen til 4 forsøk per minutt. Videre var min opprinnelige plan å vurdere å sette rate limiting på registrering. Grunnen til det er siden jeg ikke ønsker at noen registrer masse brukere i løpet av kort tid som må slettes fra databasen og i kneler databasen. 
+</details>
 
-Faktisk plan ble mer komplisert etter drøftinger med KI. Tenker disse kursene er noe som kanskje skal bli brukt i en skoleklasse. Om jeg har 30 elever som logger inn samtidig via skolens nettverk vil serveren få flere forespørsler enn grensen som opprinnelig var 4. Har forstått det slik at elever vil få samme IP adresse som serveren kan lese og ikke sin unike om man er på et vanlig skolenett/bedriftsnett. Er vi heldig klarer 4 og logge inn om ikke noen av disse bommer på innloggingsdetaljene sine. Men hva med de 26 andre? Da har man 2 alternativer. Enten kan man sette opp grensen for antall pålogginger, men da blir det enklere for hackere, eller hente brukerens epost og se på antall forsøk med denne eposten fra en ip adresse. 
+<details>
+<summary>Vis filene: CourseAPI/Data</summary>
 
-Fikk kode fra KI med den avanserte varianten som har forsøk med epost samt antall registreringer fra en ip adresse. Det var i tillegg lagt inn en romslig grense med høyt antall innlogginger for å stoppe en hacker rullerer med ulike eposter fra en Ip adresse. Finne sikkert måter for hackere å hurtig rullere Ip adresse, men tenker allikevell det er en viktig sikring. 
+```text
+Data/
+├── Repos/
+│   ├── Interfaces/
+│   │   ├── ICourseRepo.cs
+│   │   ├── IRegistrationRepo.cs
+│   │   └── IUserRepo.cs
+│   ├── CourseRepo.cs
+│   ├── RegistrationRepo.cs
+│   └── UserRepo.cs
+├── KursplassenDbContext.cs
+├── SeedData.cs
+└── UtcDateTimeConverter.cs
+```
 
-Fikk tips av KI om at man kan endre nøkkelen i innloggingspolicyen i RateLimitingSetup til å kun ta email i innloggingspolicyen og ikke Ip adresse. Dette vil beskytte om vi setter opp at bruker kun får et vist antall forsøk innenfor en tidsramme per epost. Dermed kan vi beskytte oss mot hackere som har mange Ip adresser som rulleres, da eposten uansett har et tak per forsåk innenfor en viss tid. Ulempen som KI nevnte for meg var at da kan en bruker bli utestengt om en hacker forsøker deres epost adresse opp til grensen. Da kan en bruker bli utestengt over lengre tid. Tenker det er en betydelig sårbarhet om en hacker vil ødellegge renomeet til applikasjonene ved å holde flere brukere ute. Men det krever at hackeren har epostene til brukerene våre. Men vi bør anta at hackerene har disse. Men vi har et ansvar som app utviklere å ikke logge disse eller røpe dem ved databaselekasjer eller på annet vis.   
+</details>
 
-Fikk tips fra KI om at man evt. for produksjonskode kunne legge til antall feilede forsøk og låst til-tidspunkt kolloner i databasen. Ikke aktuelt da det bryter med datamodellen til oppgaven.   
+<details>
+<summary>Vis filene: CourseAPI/DTOs</summary>
 
-Ble først rådet av KI til å droppe det og kjøre den enkle varianten jeg først tenkte. Jeg landet på motsatt konklusjon da koden ikke var for gal å sette seg inn i og ressonere rundt. Videre tenker jeg at det er viktig å tenke produksjonskode da man ikke alltid vil kunne tenke pedagogisk og lettlest kode når man evt. får seg en jobb som utvikler. 
+```text
+DTOs/
+├── Requests/
+│   ├── CreateCourseRequest.cs
+│   ├── CreateUserRequest.cs
+│   ├── MyLoginRequest.cs
+│   └── UpdateCourseRequest.cs
+└── Responses/
+    ├── CourseDetailDTO.cs
+    ├── CourseSimpleDTO.cs
+    ├── RegistrationDTO.cs
+    ├── TokenDTO.cs
+    └── UserDTO.cs
+```
 
-Rådførte meg med KI om hvordan man kunne tette mest mulig hull for hackere da man ikke var helt fornøyd da hvert forslag fra KI ikke klarte å fjerne alle sårbarhetene. Fikk foreslått en kjede som setter sammen flere tilfeller til en sjekk. Da får man fjernet flere sårbarheter. Men konklusjonen ble at rate limiting dessverre ikke løse alt, da må vi ha en metode for å verifisere at den som prøver å logge inn faktisk er brukeren. Fikk hentet ut en Readme fil  generert av KI som ligger vedlagt oppgaven i KI dokumenter mappen med navn: RateLimiting.md
+</details>
 
-Tenker man må se ann antall brukere, forventet vekst og slikt før man setter grenser. Men lander på følgende grenser:
-##### Globale grense (Sjekkes for alle forespørsler, men gjelder bare innlogging)
-* Innlogging med nøkkel IP har 50 forsøk per minutt. Hvorfor: Høyt nok til at en skoleklasse kan logge inn. Lavt nok til at hackere kan teste et sterkt begrenset antall passord/epost kombinasjoner. 
+<details>
+<summary>Vis filene: CourseAPI/Endpoints</summary>
 
-Jeg misforsto: Trodde dette kunne ha sammenheng med DDoS angrep men fikk avklart med KI at dette hovedsaklig styres på nettverksnivå med f.eks Cloudflare før forespørslene når API-et.
+```text
+Endpoints/
+├── Filters/
+│   └── BadRequestOnInvalidRequest.cs
+├── AuthEndpoints.cs
+├── CourseEndpoints.cs
+└── RegistrationEndpoints.cs
+```
 
-Faktisk ulempe (presisert fra KI): Om det ikke er andre pålogginger kan en bruker logge på 50 ganger fra en og samme IP. Det er et betydelig antall forsøk, men vi har andre grenser som reduserer dette ned. 
+</details>
 
-* Innlogging med nøkkel e-post har 20 forsøk per 10 minutter. Forhindrer at angripere kan kjøre veldig mange forsøk på innlogging mot en bruker. Ulempen er at om brukeren prøver å logge inn så kan hackere ha oversvømmet kontoen med høyere antall forespørsler enn grensen og bruker komme derfor ikke inn.
+<details>
+<summary>Vis filene: CourseAPI/Entities</summary>
 
-##### Policy (Settes på utvalg)
-Innlogging med nøkkel IP + e-post har 5 per minutt. Beskytter gjetting fra en IP mot en konto. Litt smalt tilfelle men er allikevell dekket.
-Registrering med nøkkel IP 50 per minutt. Begrenser antall kontoer som kan lages per IP, men IP kan rulleres. Tenker backup av database og mulighet for å rullere tilbake er viktig. 
- 
-### Validering
-Nærmest databasen ligger modelbuilder sjekken. Et eksempel er om bruker registrer seg flere ganger veldig hurtig. Da kan valideringen slippe gjennom servicen og inn til databasen. Har ikke reflektert noe over dette tidligere når jeg har jobbet med Dapper. Under er et eksepel fra metoden OnModelCreating i KursplassenDbContext.cs:
+```text
+Entities/
+├── Course.cs
+├── Registration.cs
+└── User.cs
+```
 
-### Hemligheter
-Jwt nøkkel er plassert i appsettings.Local.json filen og er ikke pushet til git. 
-docker-compose.yml er pushet til Github. Det var en vurdering jeg mente var ok med tanke på at den ikke inneholder noen hemmligheter som jeg bruker. Jeg kunne med fordel opprettet en .env fil med miljøvariablene for å være mer ryddig på det. 
-```C#
-modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
+</details>
+
+<details>
+<summary>Vis filene: CourseAPI/Logging</summary>
+
+```text
+Logging/
+└── LoggingSetup.cs
+```
+
+</details>
+
+<details>
+<summary>Vis filene: CourseAPI/Migrations</summary>
+
+```text
+Migrations/
+├── 20261121074032_InitialCreate.cs
+├── 20261121074032_InitialCreate.Designer.cs
+└── KursplassenDbContextModelSnapshot.cs
+```
+
+</details>
+
+<details>
+<summary>Vis filene: CourseAPI/Security</summary>
+
+```text
+Security/
+├── BearerSecuritySchemeTransformer.cs
+├── ClaimsPrincipalExtensions.cs
+├── JwtOptions.cs
+├── JwtTokenService.cs
+├── LoginEmailCaptureMiddleware.cs
+└── RateLimitingSetup.cs
+```
+
+</details>
+
+<details>
+<summary>Vis filene: CourseAPI/Services</summary>
+
+```text
+Services/
+├── Validation/
+│   ├── Enum.cs
+│   ├── InvalidRequestException.cs
+│   └── RequestValidator.cs
+├── CourseService.cs
+├── RegistrationService.cs
+└── UserService.cs
+```
+
+</details>
+
+#### Testene (APITests)
+
+<details>
+<summary>Vis filene: APITests</summary>
+
+```text
+APITests/
+├── Integration/
+│   ├── KursplassenApiFactory.cs
+│   └── RegistrationEndpointsTests.cs
+├── CourseServiceDeleteEnumTests.cs
+└── CourseServiceUpdateEnumTests.cs
+```
+
+</details>
+
+## Forutsetninger
+Docker må være installert da prosjektet er bygget rundt en MySql database i Docker.
+
+## Instruksjoner
+### Berikelse av data
+I løsningen er det satt opp automatisk berikelse av eksempeldataene som oppgaveteksten gir. <br>
+Det trengs ingen ekstra oppsett da alt er satt opp automatisk i Program.cs.
+
+### Starte Docker
+```bash
+docker compose up -d
+```
+
+### Byttet ut volum og data
+Ofte ønsker man å resette dataene til applikasjonen. <br>
+Man får tilbake utgangspunktet (seed dataen) når Docker startes på nytt og APIet startes igjen.
+
+Kommando for å fjerne data man har lagt til:
+```bash
+docker compose down -v
+```
+
+Docker må startes igjen etter at volumet er fjernet:
+```bash
+docker compose up -d
+```
+
+### Docker konfigurasjon
+Ingen oppsett trengs da verdier ligger hardkodet i docker-compose.yml. Denne filen inneholder ingen av mine hemmeligheter. <br>
+127.0.0.1 gjør at porten bare er tilgjengelig fra din egen maskin.
+
+Obs! Det er veldig viktig at disse verdiene blir endret i produksjon. <br>
+Anser i ettertid at beste praksis er å legge hemmelighetene i en .env fil som ignoreres i .gitignore fil.
+
+### Migrasjoner
+Migrasjoner er kjørt og ligger i .git fil så sensor trenger ikke å kjøre noen migrasjoner.
+
+### JWT token nøkkel
+Nøkkel for opprettelse av JWT token er plassert i appsettings.Local.json filen. <br>
+.gitignore sørger for at nøkkelen aldri havner i git historikken. Det er viktig at nøkkelen ikke lekker.
+
+### Testkommando
+Docker må kjøre for integrasjonstestene siden Testcontainers starter sin egen MySQL-container. <br>
+Fra løsningsmappen kjør:
+```bash
+dotnet test
+```
+
+### Valg av code-first oppsett database
+Valgte code-first oppsett av database siden det var et nytt prosjekt og en database-first tilnærming føles mer egnet for eldre prosjekter som ikke er satt opp med EF-Core.
+
+Men det kan være ulike preferanser. Når jeg har brukt dapper tidligere har man alltid satt opp databasen først. <br>
+Men det er noe mer risiko for at kode og database ikke er helt synkronisert. <br>
+Videre får man migrasjonshistorikken dokumentert uten ekstra oppsett.
+
+Code-first var den metoden som ble vist av Ali under undervisningstime. Syntes det virket logisk, men oppsettet for fremmednøkler var litt nytt for min del.
+
+
+## Kort refleksjon KI bruk
+### Hvordan KI ble brukt
+* Brukte Claude i nettleseren. Har brukt Claude code for enkelte hobby prosjekt, men føler at man offloader for mye og at læringsprosessen blir begrenset.
+* Kjørte en chat for hele eksamensperioden. Vet at det anbefales å starte nye chatter for å begrense konteksten for bedre resultat.
+* Føler modellene har blitt bedre og at det var et større problem før. Tanken var å forenkle KI dokumentasjonen ved å ha alt på en plass.
+* Se på eldre kode fra gamle arbeidskrav/prosjekter der man har brukt KI til å generere kode. Fint å ha et mønster i bakhånd når man forsøker selv.
+* Fikk AI til å lage oversikten over mappene og filene i prosjektet til Readme. Synes det ble ganske ryddig, men det krevde en iterasjon med utgangspunkt i en skill jeg har for Readme filer.
+
+### Hva KI bidro med
+* Drøftinger og anbefaling i starten rundt valg av prosjektmal.
+* En del drøftinger rundt EF Core om man kunne vurdere å droppe repository lag. Fikk gode innspill og argumenter.
+* Fikk tips av KI om å returnere tupple med Status og instansen for forskjellige scenarior i service klassene. Det tipset ble gull verdt da APIene og deler av testene kunne skrives veldig ryddig og logisk.
+* Kvalitetssjekking av egenskrevet kode. Dagens KI modeller er gode på kontrollering og det å ikke kontrollere koden er dårlig praksis.
+* Svare spørsmål knyttet til oppgavetekst.
+* Noen enkle oppgaver som eks. å omskrive til camelCase i dummy klasse. Hadde skrevet PascalCase som er dårlig praksis for variabler.
+* Generering av kodeforslag. Føler ofte at man finner ut av de beste løsningene når man er litt kritisk og kjører flere iterasjoner med KI forslag.
+* Fått en del kode kommentarer fra KI. Det gjelder spesielt for kode som jeg ikke er så kjent med fra før. Repetisjon går enklere om man har gode kodeforklaringer.
+* Drøfting rundt beste praksis knyttet til arkitektur og kode.
+* Oversetting fra norsk til engelsk.
+* En del git kommentarer. Men forsøker som regel først og tar en kvalitetskontroll med KI.
+* Estimater på hvor mange prosent som er igjen av oppgaven.
+* Forklaring av ulike tema og tetting av kunnskapshull.
+* Fikk KI til å legge til breaklines og noen avsnitt der det var glemt i Readme filer. Fiksing av grove skrivefeil i Readme filer ble også gjort av KI.
+
+
+### Hvordan KI påvirket den endelige løsningen
+KI har påvirket den endelige løsningen mye. Jeg ville ikke hatt forutsetning for å skrive verken så mye eller så god kode uten KI. <br>
+Det har blitt hentet ut dokumenter som viser kode som er i all hovedsak 100% generert av KI. <br>
+Formålet med dokumentene har vært å dokumentere kode som KI har skrevet til meg, og for at jeg har dokumenter som har blitt brukt for repetisjon.
+
+Oversikt:
+
+#### KI-dokumenter
+
+- [EF Core-spørringer](<../KI dokumenter/EF_Core_Sporringer.md>)
+- [Health checks](<../KI dokumenter/HealthChecks.md>)
+- [Logging med Serilog](<../KI dokumenter/Logging.md>)
+- [Rate limiting](<../KI dokumenter/RateLimiting.md>)
+- [Swagger, JWT i Swagger og UTC-tider](<../KI dokumenter/Swagger_JWT_og_UTC.md>)
+- [Tester](<../KI dokumenter/Tester.md>)
+
+### Hva du selv har vurdert, endret eller videreutviklet
+Prøver alltid å ha en kritisk sans rundt om jeg mener koden er god og om jeg mener noe kan gjøres bedre uten å overkomplisere prosjektet uten å gi tilsvarende verdi. <br>
+Tenker den balansegangen der er noe av det viktigste en utvikler må beherske.
+
+Noen trender man har sett i prosjektet:
+* KI baker mye kode inn i Program.cs. Jeg utfordrer KI og ber om hjelpeklasser for å gjøre Program.cs tynnere og mer lettlest.
+* På temaer som er relativt nye for meg så ber jeg om kode. Ved første øyekast ser det ofte bra ut, men graver man dypere finner man ofte ting som kan endres og forbedres.
+* Ofte ber man om kvalitetskontroll av egen kode. KI ser over og finner feil. Men en del av feilene er av bagatellmessig karakter.
+
+Noen konkrete eksempler der jeg har utfordret KI:
+* KI ville at jeg skulle dele root passord i koden min for MySql. Valgte å ikke gjøre dette og heller sette opp en bruker med passord.
+* KI gav meg lang og komplisert kode mtp. passord og hashing. Valgte å utfordre KI og gikk for `PasswordHasher<T>` som jeg har brukt i tidligere prosjekt. Ali har vist en annen hasher bcrypt som visstnok skal være enda vanskeligere å knekke.
+* Claude ville i utgangspunktet ha Seed og SeedAsync metoder og kjøre migrasjon i Program.cs. Følte det ble en del duplisert logikk i Seed klassen og Program.cs. I tillegg måtte sensor kjøre migrasjon manuelt.
+* Etter å ha utfordret Claude på dette fikk jeg kode som unngikk denne kompleksiteten og kjører ved oppstart. I tillegg tas det hensyn til at vi ikke skal berike produksjonsdatabasen kun utviklingsmiljøet. Koden er mer lik på kode man er vant med fra tidligere.
+* KI mente på et tidspunkt at det kunne være en god ide å droppe repository laget siden jeg likte å ha koden "så enkel". Sa blankt nei.
+* Massevis av småting underveis som alene ikke er verdt å dokumentere.
+
+### Feil, begrensninger, utfordringer
+Jeg har oppdaget mange feil i egen kode som KI har fanget opp. <br>
+Anser muligens denne tabben som den største:
+
+* Fikk laget endepunkter som lar hvem som helst sende eierens id og endre kurset. Det er siden jeg satte brukerId som parameter direkte.
+
+Eksempel på dårlig og farlig kode:
+```csharp
+private static async Task<IResult> Update(Guid currentUserId)
+```
+
+#### Løsning
+Løsningen jeg fikk fra KI var å ta ClaimsPrincipal user istedenfor som parameter.
+
+```csharp
+private static async Task<IResult> Update(ClaimsPrincipal user);
 ```
 
 
+## Andre vedlegg
+### ReadmeLogByDay
+Har valgt å lage en daglig logg med hva man har gjort og hvor mange timer man har brukt. <br>
+Grunnen til at den er tatt med er siden man ønsker å dokumentere hvordan man har jobbet og at man har lagt ned tid og innsats i besvarelsen.
+
+Lenke: [Logg per dag](ReadmeLogByDay.md)
+
+
+### ReadmeDesginChoices.md
+Tenker det å kunne dokumentere hvorfor man har tatt de valgene man har tatt er viktig. Programvareutvikling handler mye om å ta valg etter hva som passer prosjektet best. <br>
+Ble forholdsvis mye om rate limiting, men ble litt oppslukt av det den dagen og tenker det er en viktig del av APIer.
+
+Lenke: [Design valg](ReadmeDesginChoices.md)
+
+
+### ReadmePriorKnowledge.md
+Et enkelt dokument som burde vært utvidet. <br>
+Kunne fjernet det, men følte det var fint å dokumentere at oppgaven inneholdt noen elementer man ikke har brukt i prosjekt tidligere.
+
+Lenke: [Noen første tanker](ReadmePriorKnowledge.md)
+
+### ReadmeDetailsAI
+Har gjennom prosjektperioden notert klasser der jeg har fått AI til å generere kode mens man selv gjerne bare har kommet med innspill og ikke generert selve koden. <br>
+Tenker det er en fin dokumentasjon.
+
+Lenke: [KI generert](ReadmeDetailsAI.md)
+
+
+### Hva som ikke ble med
+Hadde tenkt at det var en god ide å oppsummere egen KI bruk ved å ta hele chatten samt noen egenskrevne dokumenter med kontekst og be KI om å lage en mer detaljert beskrivelse av KI bruk. <br>
+Det funket på et vis, men synes egentlig ikke det gav noe særlig verdi. Følte det jeg fikk gav mer hodepine enn verdi :)
