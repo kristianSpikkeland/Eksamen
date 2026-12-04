@@ -33,10 +33,10 @@ Fikk såvidt begynt på repo spørringer.
 ## Timer
 Totalt rundt 9,5 timer brukt.
 
-# Søndag 22.11
+# Mandag 23.11
 Jobbet ikke direkte med oppgaven. Leste gjennom ukens plan og deltok på undervisning.
 
-# Mandag 23.11
+# Tirsdag 24.11
 Fikk skrevet ferdig all repository kode og laget interface for repoene. <br>
 Laget request og update DTO for kurs.
 
@@ -47,7 +47,7 @@ Det var mange sjekker som måtte settes opp for å unngå "ulovlige" registrerin
 ## Timer
 Totalt rundt 9 timer brukt.
 
-# Tirsdag 24.11
+# Onsdag 25.11
 Laget request DTO for brukere.
 
 ## Timer
@@ -144,9 +144,4 @@ Deretter skrev man Readme fil om prosjektet, oppsett, hvordan kjøre og slikt.
 Ønsket noe mer søkbar og proff logging så satte opp Serilog logging ved hjelp av KI. <br>
 Se KI dokument mappen og dokument med navn: Logging.md
 
-Jobbet en del med KI dokumentasjon. Omstrukturerte og flyttet en del Readme innhold. 
-
-Fikk KI til å legge til avsnitt der det mangler og breaklines. KI fikset også enkle skrivefil uten å endre på innhold.
-
-## Timer
-Ca. 9 timer.
+Jobbet en del med KI dokumentasjon.
