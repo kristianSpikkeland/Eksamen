@@ -24,9 +24,6 @@ namespace CourseAPI.Security
         // "sub" (subject): hvem tokenet gjelder. Leses senere ut som brukerens id i endepunktene.
         new (JwtRegisteredClaimNames.Sub, user.Id.ToString()),
 
-        // E-posten til brukeren
-        new (JwtRegisteredClaimNames.Email, user.Email),
-
         // Rollen brukes av RequireAuthorization til å skille Participant og Instructor
         new("role", user.Role.ToString()),
 
