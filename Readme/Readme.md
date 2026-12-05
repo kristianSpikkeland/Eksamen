@@ -336,3 +336,6 @@ Lenke: [KI generert](ReadmeDetailsAI.md)
 ### Hva som ikke ble med
 Hadde tenkt at det var en god ide å oppsummere egen KI bruk ved å ta hele chatten samt noen egenskrevne dokumenter med kontekst og be KI om å lage en mer detaljert beskrivelse av KI bruk. <br>
 Det funket på et vis, men synes egentlig ikke det gav noe særlig verdi. Følte det jeg fikk gav mer hodepine enn verdi :)
+
+## Databaseopsett
+![Databaseoppsett](../Bilder/Databaseoppsett.png)
