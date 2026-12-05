@@ -86,6 +86,8 @@ namespace CourseAPI.Services
             }
 
             logger.LogInformation("Bruker med id {UserId} logget inn", user.Id);
+
+            // Lager token først etter at vi har sjekket epost og passord
             var token = tokens.CreateToken(user);
             return (token, LoginResult.Success);
         }
