@@ -145,3 +145,15 @@ Deretter skrev man Readme fil om prosjektet, oppsett, hvordan kjøre og slikt.
 Se KI dokument mappen og dokument med navn: Logging.md
 
 Jobbet en del med KI dokumentasjon.
+
+# Lørdag 05.12
+Laget en plan for videopresentasjon.
+
+Hentet ut en databaseoversikt fra MySql Workbench.
+
+Repetisjon av autentisering og autorisasjon i API-et.
+
+Hentet ut en video som forklarer autentisering og eierskap.
+
+## Timer
+Ca. 5 timer
