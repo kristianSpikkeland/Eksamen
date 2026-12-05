@@ -14,7 +14,7 @@ using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Time.Testing;
 // Legger til Moq
 using Moq;
-using Org.BouncyCastle.Crypto;
+
 
 
 namespace APITests
