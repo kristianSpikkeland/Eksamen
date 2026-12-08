@@ -6,7 +6,7 @@ using CourseAPI.Services.Validation;
 
 namespace CourseAPI.Services
 {
-    public class RegistrationService(IRegistrationRepo registrationRepo, TimeProvider timeProvider, ILogger<CourseService> logger)
+    public class RegistrationService(IRegistrationRepo registrationRepo, TimeProvider timeProvider, ILogger<RegistrationService> logger)
     {
 
         public static RegistrationDTO ToDTO(Registration registration) => new(
