@@ -260,6 +260,7 @@ Code-first var den metoden som ble vist av Ali under undervisningstime. Syntes d
 * Fikk AI til å lage oversikten over mappene og filene i prosjektet til Readme. Synes det ble ganske ryddig, men det krevde en iterasjon med utgangspunkt i en skill jeg har for Readme filer.
 
 ### Hva KI bidro med
+* Produsering av Readme filer se senere overskrift KI-dokumenter
 * Drøftinger og anbefaling i starten rundt valg av prosjektmal.
 * En del drøftinger rundt EF Core om man kunne vurdere å droppe repository lag. Fikk gode innspill og argumenter.
 * Fikk tips av KI om å returnere tupple med Status og instansen for forskjellige scenarior i service klassene. Det tipset ble gull verdt da APIene og deler av testene kunne skrives veldig ryddig og logisk.
@@ -275,7 +276,8 @@ Code-first var den metoden som ble vist av Ali under undervisningstime. Syntes d
 * Forklaring av ulike tema og tetting av kunnskapshull.
 * Fikk KI til å legge til breaklines og noen avsnitt der det var glemt i Readme filer. Fiksing av grove skrivefeil i Readme filer ble også gjort av KI.
 * Fjernet epost fra tokenet da vi så at var inkludert. Sjekket på jwt.io siden. KI gjorde meg oppmerksom på det. 
-* Hjelp i sluttfasen med å sjekke at alt var med.
+* Tips om at oppdeling i flere filer om loggen når en hvis størrelse.
+* Hjelp i sluttfasen med å sjekke at alt var med og tenkt på.
 
 
 ### Hvordan KI påvirket den endelige løsningen
@@ -309,6 +311,8 @@ Noen konkrete eksempler der jeg har utfordret KI:
 * Claude ville i utgangspunktet ha Seed og SeedAsync metoder og kjøre migrasjon i Program.cs. Følte det ble en del duplisert logikk i Seed klassen og Program.cs. I tillegg måtte sensor kjøre migrasjon manuelt.
 * Etter å ha utfordret Claude på dette fikk jeg kode som unngikk denne kompleksiteten og kjører ved oppstart. I tillegg tas det hensyn til at vi ikke skal berike produksjonsdatabasen kun utviklingsmiljøet. Koden er mer lik på kode man er vant med fra tidligere.
 * KI mente på et tidspunkt at det kunne være en god ide å droppe repository laget siden jeg likte å ha koden "så enkel". Sa blankt nei.
+* Innlogging med nøkkel IP + epost ble forseslått som policy, men jeg syntes koden ble enklere å forstå om det ble bakt inn i den globale grensen (GlobalLimiter) slik som den andre rate limitingen for innlogging. 
+* Fikk forklart av KI at et endepunkt bare kan ha en policy mens GlobalLimiter kan ha så mange ledd som trengs. Se Security/RateLimitingSetup klassen for KI bearbeidet kode.  
 * Massevis av småting underveis som alene ikke er verdt å dokumentere.
 
 ### Feil, begrensninger, utfordringer
@@ -322,10 +326,6 @@ Eksempel på dårlig og farlig kode:
 private static async Task<IResult> Update(Guid currentUserId)
 ```
 
-Opplever det som utfordrende når jeg skal sjekke om jeg har forstått noe. En del ganger svarer KI nesten og kommer med en lang forklaring. <br>
-Så begynner man å gå i dybden på forklaringen og finner gjerne ut at man hadde rett hele tiden. <br>
-Men det største problemet er de gangene man gir opp i å komme til bunns i den lange forklaringen for da får man ikke bekreftelsen på om det var riktig. <br>
-
 
 #### Løsning
 Løsningen jeg fikk fra KI var å ta ClaimsPrincipal user istedenfor som parameter.
@@ -333,6 +333,10 @@ Løsningen jeg fikk fra KI var å ta ClaimsPrincipal user istedenfor som paramet
 ```csharp
 private static async Task<IResult> Update(ClaimsPrincipal user);
 ```
+
+Opplever det som utfordrende når jeg skal sjekke om jeg har forstått noe. En del ganger svarer KI nesten og kommer med en lang forklaring. <br>
+Så begynner man å gå i dybden på forklaringen og finner gjerne ut at man hadde rett hele tiden. <br>
+Men det største problemet er de gangene man gir opp i å komme til bunns i den lange forklaringen for da får man ikke bekreftelsen på om det var riktig. <br>
 
 
 ## Andre vedlegg
