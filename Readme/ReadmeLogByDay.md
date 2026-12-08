@@ -146,6 +146,9 @@ Se KI dokument mappen og dokument med navn: Logging.md
 
 Jobbet en del med KI dokumentasjon.
 
+## Timer
+Ca. 9 timer.
+
 # Lørdag 05.12
 Laget en plan for videopresentasjon.
 
@@ -157,3 +160,15 @@ Hentet ut en video som forklarer autentisering og eierskap.
 
 ## Timer
 Ca. 5 timer
+
+# Tirsdag 08.12
+Laget ferdig videopresentasjon.
+
+Leste gjennom besvarelsen, enkelte utbedringer og levering.
+
+## Timer
+Ca. 8 timer.
+
+
+# Totale timer
+ca. 97,5
