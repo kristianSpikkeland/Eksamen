@@ -1,17 +1,17 @@
 # Kode 100% generert av KI, men ofte med innspill og bearbeidelse fra meg
 ## Readme
-Alle readme filer i KI dokumenter mappen. Koden i readme filene er også generert av KI.
+* Alle readme filer i KI dokumenter mappen er generert av KI.
 
 ## Data
-KursplassenDbContext.cs. Senere fikk jeg KI kode og utvidet med ConfigureConventions metode. <br>
-EF Core var nytt for meg så fikk laget EF_Core_Sporringer.md (vedleggsmappen) som en hjelp på vei.
+* KursplassenDbContext.cs. Senere fikk jeg KI kode og utvidet med ConfigureConventions metode. 
+* EF Core var nytt for meg så fikk laget EF_Core_Sporringer.md (vedleggsmappen) som en hjelp på vei.
 
 ## Repo
 Metoden `GetWithActiveCountAsync(Guid courseId)`.
 
 ## Service
-InvalidRequestException, RequestValidator.cs og BadRequestOnInvalidRequest.cs er kode som KI har bearbeidet med utgangspunkt i tidligere KI generert kode. <br>
-Problemet i den tidligere koden var at feilmeldinger ikke var koblet til felt. Det gjorde at klienten ikke ville kunne vise feilmeldingen på riktig plass.
+* InvalidRequestException, RequestValidator.cs og BadRequestOnInvalidRequest.cs er kode som KI har bearbeidet med utgangspunkt i tidligere KI generert kode. <br>
+* Utfordringen i den tidligere koden var at feilmeldinger ikke var koblet til felt. Det gjorde at klienten ikke ville kunne vise feilmeldingen på riktig plass.
 
 ## Security
 * Bearbeidet koden JwtTokenService.cs med KI. Tok utgangspunkt i kode vist av Ali under samling. Fikk KI til å lage kommentarer for meg da det var en del nytt for meg og man vil forstå koden.
@@ -22,10 +22,10 @@ Problemet i den tidligere koden var at feilmeldinger ikke var koblet til felt. D
 * JwtOptions.cs
 
 ## Endpoints
-Produces-kallene som dokumenterer statuskodene i OpenAPI-beskrivelsen.
+* Produces-kallene som dokumenterer statuskodene i OpenAPI-beskrivelsen.
 
 ## Converters
-UtcDateTimeConverter
+* UtcDateTimeConverter
 
 ## Program.cs
 * Fikk kode for oppsett av jwt token og policies. En del hjelp med kommentarer.
@@ -37,11 +37,16 @@ UtcDateTimeConverter
 * Logging oppsett med serilog
 
 ## Logging
-LoggingSetup
+* LoggingSetup
 
 ## Tester
 * KursplassenApiFactory.cs
 * RegistrationEndpointsTests.cs
 
 ## Git
-.gitignore
+* .gitignore
+
+## Andre klasser, begrepsavklaring
+* Andre klasser er sterkt påvirket av KI men ikke nok til at jeg har definert dem som "100 prosent". <br>
+* Begrepet er 100 prosent er noe upresist da man har bearbeidet mange av klassene med egne tanker og over flere iterasjoner.
+* Men har valgt å regne det som "100 prosent" da man ikke har skrevet koden for hånd selv. 
