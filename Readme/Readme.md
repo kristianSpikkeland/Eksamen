@@ -2,13 +2,19 @@
 ## Prosjektoversikt
 * Hva: opprettelse av REST API der instruktører oppretter kurs og deltakere kan melde seg på.
 
+## Github
+Lenke til GitHub: [GitHub](https://github.com/kristianSpikkeland/Eksamen)
+
+## Videopresentasjon
+* Videolenke: [Videopresentasjon](https://fagskoleniagder.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=316fe1fe-46ac-4f46-bbba-b51a008022bc&start=0)
+
 ### Funksjoner
 * Innlogging med JWT.
 * Kurs med forskjellige statuser er med på å styre brukertilganger.
 * Tilgangskontroll på utvalgte endepunkter etter hvilken bruker som er innlogget.
 * Kapasitetskontroll for påmeldinger. Ikke mulig å endre et kurs slik at kapasiteten er mindre enn antall påmeldte.
 * Rate limiting på innlogging og registrering for å stanse angripere.
-* Logging av utvalgte caser i Service lag for å enklere brukerstøtte i produksjon samt enklere debugging i utvikling.
+* Logging av utvalgte caser i Service lag for enklere brukerstøtte i produksjon samt enklere debugging i utvikling.
 
 ### Teknologier
 * ASP.NET Core 10 Minimal API
@@ -178,9 +184,16 @@ Docker må være installert da prosjektet er bygget rundt en MySql database i Do
 I løsningen er det satt opp automatisk berikelse av eksempeldataene som oppgaveteksten gir. <br>
 Det trengs ingen ekstra oppsett da alt er satt opp automatisk i Program.cs.
 
-### Starte Docker
+### Eksempelbrukere 
+* Passordet for alle testbrukere er: Eksamen123!
+* Eksempel på en instruktør: ida@example.com
+* Eksempel på en deltaker: nora@example.com
+
+Bruk gjerne disse brukerne for å logge inn og teste API-et.
+
+### Starte Docker fra løsningsmappen
 ```bash
-docker compose up -d
+docker compose -f CourseAPI/docker-compose.yml up -d
 ```
 
 ### Byttet ut volum og data
@@ -189,12 +202,12 @@ Man får tilbake utgangspunktet (seed dataen) når Docker startes på nytt og AP
 
 Kommando for å fjerne data man har lagt til:
 ```bash
-docker compose down -v
+docker compose -f CourseAPI/docker-compose.yml down -v
 ```
 
 Docker må startes igjen etter at volumet er fjernet:
 ```bash
-docker compose up -d
+docker compose -f CourseAPI/docker-compose.yml up -d
 ```
 
 ### Docker konfigurasjon
@@ -211,12 +224,22 @@ Migrasjoner er kjørt og ligger i .git fil så sensor trenger ikke å kjøre noe
 Nøkkel for opprettelse av JWT token er plassert i appsettings.Local.json filen. <br>
 .gitignore sørger for at nøkkelen aldri havner i git historikken. Det er viktig at nøkkelen ikke lekker.
 
+### Starte API
+Start fra UI i kodeeditor eller kjør fra løsningsmappen:
+```bash
+dotnet run --project CourseAPI --launch-profile https
+```
+
+### Swagger
+Swagger er registrer på: [https://localhost:7195/swagger](https://localhost:7195/swagger)
+
 ### Testkommando
 Docker må kjøre for integrasjonstestene siden Testcontainers starter sin egen MySQL-container. <br>
 Fra løsningsmappen kjør:
 ```bash
 dotnet test
 ```
+
 
 ### Valg av code-first oppsett database
 Valgte code-first oppsett av database siden det var et nytt prosjekt og en database-first tilnærming føles mer egnet for eldre prosjekter som ikke er satt opp med EF-Core.
@@ -251,6 +274,8 @@ Code-first var den metoden som ble vist av Ali under undervisningstime. Syntes d
 * Estimater på hvor mange prosent som er igjen av oppgaven.
 * Forklaring av ulike tema og tetting av kunnskapshull.
 * Fikk KI til å legge til breaklines og noen avsnitt der det var glemt i Readme filer. Fiksing av grove skrivefeil i Readme filer ble også gjort av KI.
+* Fjernet epost fra tokenet da vi så at var inkludert. Sjekket på jwt.io siden. KI gjorde meg oppmerksom på det. 
+* Hjelp i sluttfasen med å sjekke at alt var med.
 
 
 ### Hvordan KI påvirket den endelige løsningen
@@ -296,6 +321,11 @@ Eksempel på dårlig og farlig kode:
 ```csharp
 private static async Task<IResult> Update(Guid currentUserId)
 ```
+
+Opplever det som utfordrende når jeg skal sjekke om jeg har forstått noe. En del ganger svarer KI nesten og kommer med en lang forklaring. <br>
+Så begynner man å gå i dybden på forklaringen og finner gjerne ut at man hadde rett hele tiden. <br>
+Men det største problemet er de gangene man gir opp i å komme til bunns i den lange forklaringen for da får man ikke bekreftelsen på om det var riktig. <br>
+
 
 #### Løsning
 Løsningen jeg fikk fra KI var å ta ClaimsPrincipal user istedenfor som parameter.
