@@ -12,7 +12,7 @@ Totalt: Rundt 9 timer arbeid.
 ## Utfordringer
 Installerte Pomelo men fikk beskjed om at den inneholdt en sårbarhet. Løsningen ble å oppdatere MySqlConnector.
 
-Navnekonvensjonen i C# samsvarer ikke med databasen. Løsningen ble å installere pakken EFCore.NamingConventions. <br>
+Navnekonvensjonen i C# samsvarte ikke med databasen. Løsningen ble å installere pakken EFCore.NamingConventions. <br>
 Og legge den til i Program.cs:
 ```csharp
 builder.Services.AddDbContext<KursplassenDbContext>(options =>
