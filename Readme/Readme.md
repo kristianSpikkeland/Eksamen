@@ -277,7 +277,7 @@ Code-first var den metoden som ble vist av Ali under undervisningstime. Syntes d
 * Fikk KI til å legge til breaklines og noen avsnitt der det var glemt i Readme filer. Fiksing av grove skrivefeil i Readme filer ble også gjort av KI.
 * Fjernet epost fra tokenet da vi så at var inkludert. Sjekket på jwt.io siden. KI gjorde meg oppmerksom på det. 
 * Tips om at oppdeling i flere filer om loggen når en hvis størrelse.
-* Hjelp i sluttfasen med å sjekke at alt var med og tenkt på.
+* Hjelp i sluttfasen med å sjekke at alt var med og tenkt på samt kodesjekk.
 
 
 ### Hvordan KI påvirket den endelige løsningen
