@@ -105,6 +105,12 @@ builder.Services.AddSingleton(TimeProvider.System);
 // Registrer ProblemDetails
 builder.Services.AddProblemDetails();
 
+// Returner 400 ved ugyldig JSON også i Development.
+builder.Services.Configure<RouteHandlerOptions>(options =>
+{
+    options.ThrowOnBadRequest = false;
+});
+
 // Begrenser antall forespørsler til innlogging og registrering (se Security/RateLimitingSetup.cs)
 builder.Services.AddApiRateLimiting(builder.Configuration);
 
@@ -157,6 +163,9 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
     Predicate = check => check.Tags.Contains("ready")
 });
 
+// Samlet helsesjekk 
+// Returnerer 200 Healthy om ok, 503 Unhealthy hvis databasen ikke svarer
+app.MapHealthChecks("/health");
 
 // Database: migrer og legg inn testdata (kun lokalt)
 if (app.Environment.IsDevelopment())
