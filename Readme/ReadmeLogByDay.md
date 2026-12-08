@@ -166,9 +166,17 @@ Laget ferdig videopresentasjon.
 
 Leste gjennom besvarelsen, enkelte utbedringer og levering.
 
+Fikk hjelp på slutten av både Claude og ChatGPT for gjennomgang.
+Konsekvens av KI gjennomgang: <br>
+* Endepunkt /health ble lagt til i Program.cs
+* Fikk rettet at enum fikk 500 feil til 400 i utvikling.
+* Fikk rettet en logger med feil service.
+
+Fikk tips om et par punkter som kunne blitt fikset mtp. samtidighet. Men lot det ligge. Hadde rettet det om man viste at systemet skulle håndtere mange samtidige brukere. 
+
 ## Timer
-Ca. 8 timer.
+Ca. 8,5 timer.
 
 
 # Totale timer
-ca. 97,5
+ca. 98
