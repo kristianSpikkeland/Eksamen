@@ -37,7 +37,7 @@ Grunnen til det er siden jeg ikke ønsker at noen registrer masse brukere i løp
 
 Faktisk plan ble mer komplisert etter drøftinger med KI. Tenker disse kursene er noe som kanskje skal bli brukt i en skoleklasse. <br>
 Om jeg har 30 elever som logger inn samtidig via skolens nettverk vil serveren få flere forespørsler enn grensen som opprinnelig var 4. <br>
-Har forstått det slik at elever vil få samme IP adresse som serveren kan lese og ikke sin unike om man er på et vanlig skolenett/bedriftsnett.
+Har forstått det slik at elever på et vanlig skolenett/bedriftsnett vil få samme IP-adresse som serveren kan lese, og ikke sin unike.
 
 Er vi heldig klarer 4 å logge inn om ikke noen av disse bommer på innloggingsdetaljene sine. Men hva med de 26 andre? <br>
 Da har man 2 alternativer. Enten kan man sette opp grensen for antall pålogginger, men da blir det enklere for hackere, eller hente brukerens epost og se på antall forsøk med denne eposten fra en ip adresse.
@@ -80,11 +80,12 @@ Det er et betydelig antall forsøk, men vi har andre grenser som reduserer dette
 * Innlogging med nøkkel e-post har 20 forsøk per 10 minutter. Forhindrer at angripere kan kjøre veldig mange forsøk på innlogging mot en bruker. <br>
 Ulempen er at om brukeren prøver å logge inn så kan hackere ha oversvømmet kontoen med høyere antall forespørsler enn grensen og bruker kommer derfor ikke inn.
 
-### Policy (Settes på utvalg)
 * Innlogging med nøkkel IP + e-post har 5 per minutt. Beskytter gjetting fra en IP mot en konto. Litt smalt tilfelle men er allikevel dekket.
+
+### Policy (Settes på utvalg)
 * Registrering med nøkkel IP 50 per minutt. Begrenser antall kontoer som kan lages per IP, men IP kan rulleres. Tenker backup av database og mulighet for å rullere tilbake er viktig.
 
-### Validering innerst i database
+## Validering innerst i database
 Nærmest databasen ligger modelbuilder sjekken. Et eksempel er om bruker registrer seg flere ganger veldig hurtig. <br>
 Da kan valideringen slippe gjennom servicen og inn til databasen. Har ikke reflektert noe over dette tidligere når jeg har jobbet med Dapper.
 
@@ -94,7 +95,7 @@ Under er et eksempel fra metoden OnModelCreating i KursplassenDbContext.cs:
 e.HasIndex(u => u.Email).IsUnique();
 ```
 
-### Hemmeligheter
+## Hemmeligheter
 Jwt nøkkel er plassert i appsettings.Local.json filen og er ikke pushet til git. <br>
 docker-compose.yml er pushet til Github. Det var en vurdering jeg mente var ok med tanke på at den ikke inneholder noen hemmeligheter som jeg bruker. <br>
-Jeg kunne med fordel opprettet en .env fil med miljøvariablene for å være mer ryddig på det.
+Jeg kunne med fordel opprettet en .env fil med miljøvariablene for å være mer ryddig på det. Tenker jeg gjør det til neste prosjekt. 
