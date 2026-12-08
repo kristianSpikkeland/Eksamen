@@ -6,7 +6,7 @@ namespace CourseAPI.Data.Repos.Interfaces
     {
         Task<User?> GetUserByEmailAsync(string email);
 
-        Task<User> CreateUserAsync(User user);
+        Task<User?> CreateUserAsync(User user);
 
         Task<bool> EmailExistsAsync(string email);
 
